@@ -28,10 +28,17 @@
         "spryker/util-data-reader": "^1.0.0"
     },
     "require-dev": {
+        "spryker/application": "*",
         "spryker/code-sniffer": "*",
+        "spryker/container": "*",
+        "spryker/event-dispatcher": "*",
+        "spryker/form": "*",
         "spryker/product-attribute": "*",
         "spryker/propel": "*",
-        "spryker/testify": "*"
+        "spryker/router": "*",
+        "spryker/testify": "*",
+        "spryker/twig": "*",
+        "spryker/validator": "*"
     },
     "autoload": {
         "psr-4": {

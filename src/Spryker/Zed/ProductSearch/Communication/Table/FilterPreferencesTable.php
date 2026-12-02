@@ -9,6 +9,7 @@ namespace Spryker\Zed\ProductSearch\Communication\Table;
 
 use Orm\Zed\Product\Persistence\Map\SpyProductAttributeKeyTableMap;
 use Orm\Zed\ProductSearch\Persistence\Map\SpyProductSearchAttributeTableMap;
+use Propel\Runtime\Collection\ObjectCollection;
 use Spryker\Zed\Gui\Communication\Table\AbstractTable;
 use Spryker\Zed\Gui\Communication\Table\TableConfiguration;
 use Spryker\Zed\ProductSearch\Communication\Controller\SearchPreferencesController;
@@ -17,14 +18,11 @@ use Spryker\Zed\ProductSearch\Persistence\ProductSearchQueryContainerInterface;
 
 class FilterPreferencesTable extends AbstractTable
 {
-    /**
-     * @var string
-     */
-    public const COL_NAME = 'attribute_key';
+    protected const string COL_POSITION = 'position';
 
-    public const COL_POSITION = SpyProductSearchAttributeTableMap::COL_POSITION;
+    protected const string COL_ATTRIBUTE_KEY = 'attribute_key';
 
-    public const COL_FILTER_TYPE = SpyProductSearchAttributeTableMap::COL_FILTER_TYPE;
+    protected const string COL_FILTER_TYPE = 'filter_type';
 
     /**
      * @var string
@@ -41,12 +39,7 @@ class FilterPreferencesTable extends AbstractTable
         $this->productSearchQueryContainer = $productSearchQueryContainer;
     }
 
-    /**
-     * @param \Spryker\Zed\Gui\Communication\Table\TableConfiguration $config
-     *
-     * @return \Spryker\Zed\Gui\Communication\Table\TableConfiguration
-     */
-    protected function configure(TableConfiguration $config)
+    protected function configure(TableConfiguration $config): TableConfiguration
     {
         $config->setHeader($this->getHeaderFields());
         $config->setSearchable($this->getSearchableFields());
@@ -58,47 +51,45 @@ class FilterPreferencesTable extends AbstractTable
     }
 
     /**
-     * @return array
+     * @return array<string, string>
      */
-    protected function getHeaderFields()
+    protected function getHeaderFields(): array
     {
         return [
             static::COL_POSITION => 'Filter position',
-            static::COL_NAME => 'Attribute key',
+            static::COL_ATTRIBUTE_KEY => 'Attribute key',
             static::COL_FILTER_TYPE => 'Filter type',
             static::ACTIONS => 'Actions',
         ];
     }
 
     /**
-     * @return array
+     * @return array<string>
      */
-    protected function getSearchableFields()
+    protected function getSearchableFields(): array
     {
         return [
-            static::COL_NAME => SpyProductAttributeKeyTableMap::COL_KEY,
-            static::COL_FILTER_TYPE,
+            SpyProductAttributeKeyTableMap::COL_KEY,
+            SpyProductSearchAttributeTableMap::COL_FILTER_TYPE,
         ];
     }
 
     /**
-     * @return array
+     * @return array<string>
      */
-    protected function getSortableFields()
+    protected function getSortableFields(): array
     {
         return [
             static::COL_POSITION,
-            static::COL_NAME,
+            static::COL_ATTRIBUTE_KEY,
             static::COL_FILTER_TYPE,
         ];
     }
 
     /**
-     * @param \Spryker\Zed\Gui\Communication\Table\TableConfiguration $config
-     *
-     * @return array
+     * @return array<array<string, mixed>>
      */
-    protected function prepareData(TableConfiguration $config)
+    protected function prepareData(TableConfiguration $config): array
     {
         $result = [];
 
@@ -107,7 +98,7 @@ class FilterPreferencesTable extends AbstractTable
         foreach ($productSearchAttributes as $productSearchAttributeEntity) {
             $result[] = [
                 static::COL_POSITION => $productSearchAttributeEntity->getPosition(),
-                static::COL_NAME => $productSearchAttributeEntity->getSpyProductAttributeKey()->getKey(),
+                static::COL_ATTRIBUTE_KEY => $productSearchAttributeEntity->getSpyProductAttributeKey()->getKey(),
                 static::COL_FILTER_TYPE => $productSearchAttributeEntity->getFilterType(),
                 static::ACTIONS => $this->getActions($productSearchAttributeEntity->getIdProductSearchAttribute()),
             ];
@@ -117,30 +108,27 @@ class FilterPreferencesTable extends AbstractTable
     }
 
     /**
-     * @param \Spryker\Zed\Gui\Communication\Table\TableConfiguration $config
-     *
-     * @return array<\Orm\Zed\ProductSearch\Persistence\SpyProductSearchAttribute>
+     * @return \Propel\Runtime\Collection\ObjectCollection<\Orm\Zed\ProductSearch\Persistence\SpyProductSearchAttribute>
      */
-    protected function getProductSearchAttributes(TableConfiguration $config)
+    protected function getProductSearchAttributes(TableConfiguration $config): ObjectCollection
     {
         $query = $this
             ->productSearchQueryContainer
             ->queryFilterPreferencesTable()
-            ->withColumn(SpyProductAttributeKeyTableMap::COL_KEY, static::COL_NAME);
+            ->withColumn(SpyProductSearchAttributeTableMap::COL_POSITION, static::COL_POSITION)
+            ->withColumn(SpyProductAttributeKeyTableMap::COL_KEY, static::COL_ATTRIBUTE_KEY)
+            ->withColumn(SpyProductSearchAttributeTableMap::COL_FILTER_TYPE, static::COL_FILTER_TYPE);
 
-        /** @var array<\Orm\Zed\ProductSearch\Persistence\SpyProductSearchAttribute> $productAttributeKey */
-        $productAttributeKey = $this->runQuery($query, $config, true);
+        /** @var \Propel\Runtime\Collection\ObjectCollection<\Orm\Zed\ProductSearch\Persistence\SpyProductSearchAttribute> $productSearchAttributeEntities */
+        $productSearchAttributeEntities = $this->runQuery($query, $config, true);
 
-        /** @phpstan-var array<\Orm\Zed\ProductSearch\Persistence\SpyProductSearchAttribute> */
-        return $productAttributeKey;
+        return $productSearchAttributeEntities;
     }
 
     /**
      * @param int $idProductSearchAttribute
-     *
-     * @return string
      */
-    protected function getActions($idProductSearchAttribute)
+    protected function getActions($idProductSearchAttribute): string
     {
         $actions = [
             $this->generateEditButton(
